@@ -16,3 +16,4 @@ let output_rgb image_width image_height =
   done
 
 let _ = output_rgb image_width image_height
+

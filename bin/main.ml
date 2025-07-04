@@ -24,7 +24,7 @@ let _output_rgb image_width image_height =
 let x = Vec3.init 3. 5. 6.
 let u = Vec3.init 3. 7. 8.
 let _x = Vec3.(add x u |> to_string |> print_endline)
-let _x =  x */ 2. |> Vec3.to_string |> print_endline
+let _x =  x ^* 2. |> Vec3.to_string |> print_endline
 
 
 

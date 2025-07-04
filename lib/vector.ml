@@ -27,7 +27,7 @@ module MakeVec3 (N: NUM) = struct
   let zero = {x=N.zero; y= N.zero; z= N.zero}
   let add v u = {x = N.add v.x u.x; y = N.add v.y u.y; z = N.add v.z u.z}
   let mul v s = {x = N.mul v.x s; y = N.mul v.y s; z = N.mul v.z s}
-  let ( */ ) = mul
+  let ( ^* ) = mul
   let init x y z = {x;y;z} 
   let to_string v = Printf.sprintf "<%s, %s, %s>" (N.to_string v.x) (N.to_string v.y) (N.to_string v.z) 
 end

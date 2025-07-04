@@ -1,7 +1,12 @@
-let image_width = 256
-let image_height = 256
+open Vector
+let _image_width = 256
+let _image_height = 256
 
-let output_rgb image_width image_height =
+module Vec3 = MakeVec3(FloatOps)
+open Vec3
+
+
+let _output_rgb image_width image_height =
   Printf.printf "P3\n%d %d\n255\n" image_width image_height;
   for j = 0 to image_height - 1 do 
     for i = 0 to image_width - 1 do
@@ -15,5 +20,11 @@ let output_rgb image_width image_height =
     done
   done
 
-let _ = output_rgb image_width image_height
+(* let _ = output_rgb image_width image_height *)
+let x = Vec3.init 3. 5. 6.
+let u = Vec3.init 3. 7. 8.
+let _x = Vec3.(add x u |> to_string |> print_endline)
+let _x =  x */ 2. |> Vec3.to_string |> print_endline
+
+
 

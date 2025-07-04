@@ -1,4 +1,4 @@
 (executable
  (public_name Vec)
  (name main)
- (libraries Vec))
+ (libraries vector))

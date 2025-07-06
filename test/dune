@@ -1,2 +1,4 @@
 (test
- (name test_Vec))
+ (name vector_test)
+  (libraries alcotest raylib)
+)

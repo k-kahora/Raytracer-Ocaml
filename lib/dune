@@ -1,2 +1,2 @@
 (library
- (name vector))
+ (name raylib ) (modules vector color ray) (libraries alcotest))

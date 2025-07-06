@@ -5,6 +5,7 @@ module type NUM = sig
   val sub : t -> t -> t
   val mul : t -> t -> t
   val div : t -> t -> t
+  val equal : t -> t -> bool
   val sqrt : t -> t 
   val to_string : t -> string 
 end
@@ -17,6 +18,9 @@ module FloatOps = struct
   let sub = ( -. )
   let div = ( /. )
   let sqrt = Float.sqrt 
+  let equal_eps ~eps a b = 
+    Float.abs(a -. b) < eps 
+  let equal a b = equal_eps a b ~eps:0.0001
   let to_string a = Printf.sprintf "%.1f" a
 end
 
@@ -47,5 +51,13 @@ module MakeVec3 (N: NUM) = struct
     let z = N.sub (N.mul u.x v.y) (N.mul u.y v.x) in
     {x;y;z}
   let normalize v = v ^/ (length v) 
-                                                                           
+  let equal u v = 
+    N.equal u.x v.x && N.equal u.y v.y && N.equal u.z v.z
+  let ( ^= ) = equal
+  let pp fmt v = Format.fprintf fmt "%s" (to_string v)
+    
+  let alc_vector = Alcotest.testable pp equal
 end
+
+module Vec3 = MakeVec3(FloatOps)
+module Point3 = MakeVec3(FloatOps)

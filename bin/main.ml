@@ -1,44 +1,76 @@
-[@@@ocaml.warning "-32"]
+[@@@ocaml.warning "-32-27-26"]
 open Raylib
 open Raylib.Vector
 open Raylib.Vector.Vec3
-
 let f = float_of_int
 
 let aspect_ratio = 16.0 /. 9.0
-
 let image_width = 400
-let image_height =  int_of_float @@ float_of_int(image_width) /. aspect_ratio
+let image_height = int_of_float (f image_width /. aspect_ratio)
 
+(* Camera parameters *)
 let focal_length = 1.0
 let viewport_height = 2.0
 let viewport_width = viewport_height *. aspect_ratio
 let camera_center = Point3.init 0. 0. 0.
 
-let viewport_u = Vec3.init viewport_width 0. 0.
-let viewport_v = Vec3.init 0. (-1. *. viewport_height) 0.
+(* Directional vectors: left and up *)
+let viewport_u = Vec3.init viewport_width 0. 0.     (* X: left *)
+let viewport_v = Vec3.init 0. (-.viewport_height) 0.        (* Y: up *)
 
-let pixel_delta_u = viewport_u ^/ f image_width
-let pixel_delta_v = viewport_v ^/ f image_height
+(* Per-pixel delta movement in U and V *)
+let pixel_delta_u = viewport_u >/ f image_width
+let pixel_delta_v = viewport_v >/ f image_height
 
-let viewport_upper_left = camera_center ^- (Vec3.init 0. 0. focal_length) ^- (viewport_u ^/ f 2) ^- (viewport_v ^/ f 2)  
-let pixel00_loc = viewport_upper_left ^+ ((pixel_delta_u ^+ pixel_delta_v) ^* 0.5)
+(* Upper-left corner of the viewport *)
+let viewport_upper_left =
+  camera_center
+  >- (Vec3.init 0. 0. focal_length)
+  >- (viewport_u >/ 2.)
+  >- (viewport_v >/ 2.)
 
-let _print_vector v = Vec3.to_string v |> print_endline 
+(* Pixel (0,0) location: upper-left + half pixel step *)
+let pixel00_loc =
+  viewport_upper_left
+  >+ ((pixel_delta_u >+ pixel_delta_v) >* 0.5)
 
+
+let hit_sphere center radius (ray : Ray.ray) =  
+  let oc = center >- ray.origin in
+  let a = dot ray.direction ray.direction in
+  let b = -2. *. (dot ray.direction oc) in
+  let c = (dot oc oc) -. radius *. radius in
+  let discriminant = (b *. b) -. (4. *. a *. c) in
+  if discriminant < 0. then 
+    (-1.)
+  else
+    ((-.b) -. (sqrt discriminant) )/. (2. *. a)
+
+let ray_color (ray: Ray.ray) =
+  let open Color in
+  let sphere_center = Point3.init 0. 0. (-1.) in
+  let radius = 0.5 in
+  let t = hit_sphere sphere_center radius ray in
+  if t > 0.0 then
+    let n = (Ray.at ray t) >- Vec3.init 0. 0. (-1.) in
+    let n = n |> normalize in
+    (Color3.init (n.x+.1.) (n.y+.1.) (n.z+.1.)) >* 0.5
+  else
+    let unit_direction = normalize ray.direction in
+    let t = 0.5 *. (unit_direction.y +. 1.0) in
+    (Color3.init 1. 1. 1. >* (1.0 -. t)) >+ (Color3.init 0.5 0.7 1.0 >* t)
 
 let[@ocaml.warning "-32"] output_rgb image_width image_height =
   Printf.printf "P3\n%d %d\n255\n" image_width image_height;
   for j = 0 to image_height - 1 do 
     for i = 0 to image_width - 1 do
-      let pixel_center = pixel00_loc ^+ ( pixel_delta_u ^* f i) ^+ (fj ^* pixel_delta_v)
-      let ray_dir = pixel_center - camera_center
-      let r = (float_of_int i) /. float_of_int (image_width - 1) in
-      let g = (float_of_int j) /. float_of_int (image_height - 1) in
-      let b = 0.0 in
-      let pixel_color = ray_color()
-      Color.write_color(Color.Color3.(init r g b) )
+      let pixel_center = pixel00_loc >+ ( pixel_delta_u >* f i) >+ (pixel_delta_v >* f j) in
+      let ray_dir = pixel_center >- camera_center in
+      let ray = Ray.init camera_center ray_dir in
+      let pixel_color = ray_color(ray) in
+      Color.write_color(pixel_color)
     done
   done
 
-(* let () = output_rgb image_width image_height *)
+let () = output_rgb image_width image_height
+

@@ -5,7 +5,7 @@ let init origin direction =
   {origin; direction}
 open Vec3
 let at ray t = 
-  ray.origin ^+ ray.direction ^* t
+  ray.origin >+ ray.direction >* t
 
 
  

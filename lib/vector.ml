@@ -21,7 +21,7 @@ module FloatOps = struct
   let equal_eps ~eps a b = 
     Float.abs(a -. b) < eps 
   let equal a b = equal_eps a b ~eps:0.0001
-  let to_string a = Printf.sprintf "%.1f" a
+  let to_string a = Printf.sprintf "%.4f" a
 end
 
 
@@ -29,13 +29,13 @@ module MakeVec3 (N: NUM) = struct
   type t = {x: N.t; y: N.t; z: N.t}
   let zero = {x=N.zero; y= N.zero; z= N.zero}
   let sub v u = {x = N.sub v.x u.x; y = N.sub v.y u.y; z = N.sub v.z u.z}
-  let ( ^- ) = sub
+  let ( >- ) = sub
   let add v u = {x = N.add v.x u.x; y = N.add v.y u.y; z = N.add v.z u.z}
-  let ( ^+ ) = add
+  let ( >+ ) = add
   let mul v s = {x = N.mul v.x s; y = N.mul v.y s; z = N.mul v.z s}
-  let ( ^* ) = mul
+  let ( >* ) = mul
   let div v s = {x = N.div v.x s; y = N.div v.y s; z = N.div v.z s}
-  let ( ^/ ) = div
+  let ( >/ ) = div
   let init x y z = {x;y;z} 
   let to_string v = Printf.sprintf "<%s, %s, %s>" (N.to_string v.x) (N.to_string v.y) (N.to_string v.z) 
   let length_squared v = [N.mul v.x v.x; N.mul v.y v.y; N.mul v.z v.z] |> List.fold_left ( N.add ) N.zero
@@ -50,10 +50,9 @@ module MakeVec3 (N: NUM) = struct
     let y = N.sub (N.mul u.z v.x) (N.mul u.x v.z) in
     let z = N.sub (N.mul u.x v.y) (N.mul u.y v.x) in
     {x;y;z}
-  let normalize v = v ^/ (length v) 
+  let normalize v = v >/ (length v) 
   let equal u v = 
     N.equal u.x v.x && N.equal u.y v.y && N.equal u.z v.z
-  let ( ^= ) = equal
   let pp fmt v = Format.fprintf fmt "%s" (to_string v)
     
   let alc_vector = Alcotest.testable pp equal

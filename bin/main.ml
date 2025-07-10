@@ -38,13 +38,13 @@ let pixel00_loc =
 let hit_sphere center radius (ray : Ray.ray) =  
   let oc = center >- ray.origin in
   let a = dot ray.direction ray.direction in
-  let b = -2. *. (dot ray.direction oc) in
+  let h =  (dot ray.direction oc) in
   let c = (dot oc oc) -. radius *. radius in
-  let discriminant = (b *. b) -. (4. *. a *. c) in
+  let discriminant = (h *. h) -. ( a *. c) in
   if discriminant < 0. then 
     (-1.)
   else
-    ((-.b) -. (sqrt discriminant) )/. (2. *. a)
+    (h -. (sqrt discriminant) )/. (a)
 
 let ray_color (ray: Ray.ray) =
   let open Color in
@@ -73,4 +73,3 @@ let[@ocaml.warning "-32"] output_rgb image_width image_height =
   done
 
 let () = output_rgb image_width image_height
-

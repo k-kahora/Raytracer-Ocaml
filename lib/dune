@@ -1,2 +1,2 @@
 (library
- (name raylib ) (modules vector color ray) (libraries alcotest))
+ (name raylib ) (modules vector color ray hittable sphere) (libraries alcotest))

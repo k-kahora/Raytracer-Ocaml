@@ -3,6 +3,13 @@ open Raylib
 open Raylib.Vector
 let f = float_of_int
 
+(* World *)
+let world = [
+Hittable.sphere ~center:(Point3.init 0. 0. (-1.)) ~radius:0.5;
+Hittable.sphere ~center:(Point3.init 0. (-100.) (-1.)) ~radius:100.;
+
+]
+
 let aspect_ratio = 16.0 /. 9.0
 let image_width = 400
 let image_height = int_of_float (f image_width /. aspect_ratio)
@@ -71,7 +78,7 @@ let[@ocaml.warning "-32"] output_rgb image_width image_height =
       let pixel_center = pixel00_loc + ( pixel_delta_u * f i) + (pixel_delta_v * f j) in
       let ray_dir = pixel_center - camera_center in
       let ray = Ray.init camera_center ray_dir in
-      let pixel_color = ray_color(ray) in
+      let pixel_color = ray_color ray in
       Color.write_color(pixel_color)
     done
   done

@@ -1,0 +1,61 @@
+open Ray
+open Vector
+ 
+(* private *)
+type hit_record = {p: Point3.t; normal: Vec3.t; t: float}
+
+let set_face_normal ~ray:r outward_normal = 
+  let open Vec3 in
+  let front_face = dot r.direction outward_normal < 0. in
+  let normal = if front_face then outward_normal else outward_normal * -1. in
+  normal
+
+(* private *)
+type h = Sphere of Vec3.t * float
+
+let sphere ~center:c ~radius:r =
+    if r < 0. then
+      Sphere (c, 0.)
+    else
+      Sphere (c, r)
+(* Turn this function into one that return an option not a boolean so Some hit_record or None *)
+let hit r tmin tmax record = 
+  let open Vec3 in
+  function
+    Sphere (center,radius) -> 
+    let oc = center - r.origin in 
+    let a = length_squared r.direction in
+    let h = dot r.direction oc in
+    let c = (length_squared oc) -. (radius *. radius) in
+    
+    let discriminant = h *. h -. a *. c in
+    if (discriminant < 0.) then 
+      None
+    else
+      let sqrtd = sqrt discriminant in
+      let root = (h -. sqrtd) /. a in
+      if (root <= tmin || tmax <= root ) then 
+        let root = (h +. sqrtd) /. a in 
+        if (root <= tmin || tmax <= root) then
+          None
+        else
+          let t = root in
+          let p = Ray.at r record.t in
+          let outward_normal = ((record.p - center) / radius ) |> set_face_normal ~ray:r in
+          let record = {t;p;normal=outward_normal} in
+          Some record
+      else 
+        let t = root in
+        let p = Ray.at r record.t in
+        let outward_normal = ((record.p - center) / radius ) |> set_face_normal ~ray:r in
+        let record = {t;p;normal=outward_normal} in
+        Some record
+
+
+let hit_list ~ray ~ray_tmin ~ray_tmax ~hit_record ~hittable_list =
+   
+  List.fold_left (fun (_, closest_so_far) obj -> 
+      match hit ray ray_tmin closest_so_far hit_record obj with  
+        | None -> (None, closest_so_far)
+        | Some hit_record -> (Some hit_record, hit_record.t)
+) (None, ray_tmax) hittable_list

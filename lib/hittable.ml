@@ -3,6 +3,7 @@ open Vector
  
 (* private *)
 type hit_record = {p: Point3.t; normal: Vec3.t; t: float}
+let blank_record = {p=Point3.init 0. 0. 0.; normal=Vec3.init 0. 0. 0.; t=0.}
 
 let set_face_normal ~ray:r outward_normal = 
   let open Vec3 in
@@ -19,7 +20,7 @@ let sphere ~center:c ~radius:r =
     else
       Sphere (c, r)
 (* Turn this function into one that return an option not a boolean so Some hit_record or None *)
-let hit r tmin tmax record = 
+let hit r tmin tmax = 
   let open Vec3 in
   function
     Sphere (center,radius) -> 
@@ -40,22 +41,22 @@ let hit r tmin tmax record =
           None
         else
           let t = root in
-          let p = Ray.at r record.t in
-          let outward_normal = ((record.p - center) / radius ) |> set_face_normal ~ray:r in
+          let p = Ray.at r t in
+          let outward_normal = ((p - center) / radius ) |> set_face_normal ~ray:r in
           let record = {t;p;normal=outward_normal} in
           Some record
       else 
         let t = root in
-        let p = Ray.at r record.t in
-        let outward_normal = ((record.p - center) / radius ) |> set_face_normal ~ray:r in
+        let p = Ray.at r t in
+        let outward_normal = ((p - center) / radius ) |> set_face_normal ~ray:r in
         let record = {t;p;normal=outward_normal} in
         Some record
 
 
-let hit_list ~ray ~ray_tmin ~ray_tmax ~hit_record ~hittable_list =
+let hit_list ~ray ~ray_tmin ~ray_tmax ~hittable_list =
    
-  List.fold_left (fun (_, closest_so_far) obj -> 
-      match hit ray ray_tmin closest_so_far hit_record obj with  
-        | None -> (None, closest_so_far)
+  List.fold_left (fun (current_record, closest_so_far) obj -> 
+      match hit ray ray_tmin closest_so_far obj with  
+        | None -> (current_record, closest_so_far)
         | Some hit_record -> (Some hit_record, hit_record.t)
 ) (None, ray_tmax) hittable_list

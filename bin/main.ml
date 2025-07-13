@@ -5,8 +5,8 @@ let f = float_of_int
 
 (* World *)
 let world = [
+Hittable.sphere ~center:(Point3.init 0. (-100.5) (-1.)) ~radius:100.;
 Hittable.sphere ~center:(Point3.init 0. 0. (-1.)) ~radius:0.5;
-Hittable.sphere ~center:(Point3.init 0. (-100.) (-1.)) ~radius:100.;
 
 ]
 
@@ -43,7 +43,7 @@ let pixel00_loc =
   + ((pixel_delta_u + pixel_delta_v) * 0.5)
 
 
-let hit_sphere center radius (ray : Ray.ray) =  
+let hit_sphere center radius (ray : Ray.ray)  =  
   let open Vec3 in
   let oc = center - ray.origin in
   let a = dot ray.direction ray.direction in
@@ -55,17 +55,14 @@ let hit_sphere center radius (ray : Ray.ray) =
   else
     (h -. (sqrt discriminant) )/. (a)
 
-let ray_color (ray: Ray.ray) =
+let ray_color (ray: Ray.ray) (world: Hittable.h list) =
   let open Color in
   let open Vec3 in
   let sphere_center = Point3.init 0. 0. (-1.) in
   let radius = 0.5 in
-  let t = hit_sphere sphere_center radius ray in
-  if t > 0.0 then
-    let n = (Ray.at ray t) - Vec3.init 0. 0. (-1.) in
-    let n = n |> normalize in
-    (Color3.init (n.x+.1.) (n.y+.1.) (n.z+.1.)) * 0.5
-  else
+  match Hittable.hit_list ~ray:ray ~ray_tmin:0. ~ray_tmax:Float.infinity  ~hittable_list:world with
+    | (Some hit, _)-> (hit.normal + (Color3.init 1. 1. 1.)) * 0.5;
+| (None,_) -> 
     let unit_direction = normalize ray.direction in
     let t = 0.5 *. (unit_direction.y +. 1.0) in
     (Color3.init 1. 1. 1. * (1.0 -. t)) + (Color3.init 0.5 0.7 1.0 * t)
@@ -78,7 +75,7 @@ let[@ocaml.warning "-32"] output_rgb image_width image_height =
       let pixel_center = pixel00_loc + ( pixel_delta_u * f i) + (pixel_delta_v * f j) in
       let ray_dir = pixel_center - camera_center in
       let ray = Ray.init camera_center ray_dir in
-      let pixel_color = ray_color ray in
+      let pixel_color = ray_color ray world in
       Color.write_color(pixel_color)
     done
   done

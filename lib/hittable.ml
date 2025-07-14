@@ -1,5 +1,7 @@
 open Ray
 open Vector
+open Interval
+module I = Interval_f
  
 (* private *)
 type hit_record = {p: Point3.t; normal: Vec3.t; t: float}
@@ -20,7 +22,7 @@ let sphere ~center:c ~radius:r =
     else
       Sphere (c, r)
 (* Turn this function into one that return an option not a boolean so Some hit_record or None *)
-let hit r tmin tmax = 
+let hit r ray_t = 
   let open Vec3 in
   function
     Sphere (center,radius) -> 
@@ -35,9 +37,9 @@ let hit r tmin tmax =
     else
       let sqrtd = sqrt discriminant in
       let root = (h -. sqrtd) /. a in
-      if (root <= tmin || tmax <= root ) then 
+      if (root <= I.min ray_t|| I.max ray_t <= root ) then 
         let root = (h +. sqrtd) /. a in 
-        if (root <= tmin || tmax <= root) then
+        if (root <= I.min ray_t || I.max ray_t <= root) then
           None
         else
           let t = root in
@@ -53,10 +55,11 @@ let hit r tmin tmax =
         Some record
 
 
-let hit_list ~ray ~ray_tmin ~ray_tmax ~hittable_list =
+let hit_list ~ray ~interval ~hittable_list =
    
-  List.fold_left (fun (current_record, closest_so_far) obj -> 
-      match hit ray ray_tmin closest_so_far obj with  
-        | None -> (current_record, closest_so_far)
-        | Some hit_record -> (Some hit_record, hit_record.t)
-) (None, ray_tmax) hittable_list
+  List.fold_left (fun (current_record, closest_so_far, interval) obj -> 
+      let interval = I.init (I.min interval) closest_so_far in
+      match hit ray interval obj with  
+        | None -> (current_record, closest_so_far, interval)
+        | Some hit_record -> (Some hit_record, hit_record.t, interval)
+) (None, I.max interval, interval) hittable_list

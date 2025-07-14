@@ -57,9 +57,9 @@ let hit r ray_t =
 
 let hit_list ~ray ~interval ~hittable_list =
    
-  List.fold_left (fun (current_record, closest_so_far, interval) obj -> 
-      let interval = I.init (I.min interval) closest_so_far in
-      match hit ray interval obj with  
-        | None -> (current_record, closest_so_far, interval)
-        | Some hit_record -> (Some hit_record, hit_record.t, interval)
-) (None, I.max interval, interval) hittable_list
+  List.fold_left (fun (current_record, closest_so_far) obj -> 
+      let interval_min = I.min interval in
+      match hit ray (I.init interval_min closest_so_far) obj with  
+        | None -> (current_record, closest_so_far)
+        | Some hit_record -> (Some hit_record, hit_record.t)
+) (None, I.max interval) hittable_list

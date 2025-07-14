@@ -62,8 +62,8 @@ let ray_color (ray: Ray.ray) (world: Hittable.h list) =
   let sphere_center = Point3.init 0. 0. (-1.) in
   let radius = 0.5 in
   match Hittable.hit_list ~ray:ray ~interval:(I.init 0. Float.infinity) ~hittable_list:world with
-    | (Some hit, _, _)-> (hit.normal + (Color3.init 1. 1. 1.)) * 0.5;
-| (None,_,_) -> 
+    | (Some hit, _)-> (hit.normal + (Color3.init 1. 1. 1.)) * 0.5;
+| (None,_) -> 
     let unit_direction = normalize ray.direction in
     let t = 0.5 *. (unit_direction.y +. 1.0) in
     (Color3.init 1. 1. 1. * (1.0 -. t)) + (Color3.init 0.5 0.7 1.0 * t)

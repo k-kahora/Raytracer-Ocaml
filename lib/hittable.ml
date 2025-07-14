@@ -2,6 +2,7 @@ open Ray
 open Vector
 open Interval
 module I = Interval_f
+
  
 (* private *)
 type hit_record = {p: Point3.t; normal: Vec3.t; t: float}
@@ -15,6 +16,7 @@ let set_face_normal ~ray:r outward_normal =
 
 (* private *)
 type h = Sphere of Vec3.t * float
+type world = h list
 
 let sphere ~center:c ~radius:r =
     if r < 0. then

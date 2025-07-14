@@ -1,2 +1,2 @@
 (library
- (name raylib ) (modules vector color ray hittable sphere util interval) (libraries alcotest base core core_unix.sys_unix core_unix))
+ (name raylib ) (modules vector color ray hittable sphere util interval camera) (libraries alcotest base core core_unix.sys_unix core_unix))

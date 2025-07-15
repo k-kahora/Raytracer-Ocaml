@@ -17,30 +17,49 @@ type t = {
     aspect_ratio: float;
     image_width: int;
     image_height: int;
+    pixel_samples_scale: float;
+    samples_per_pixel: int;
     center: Vector.Point3.t;
     pixel_delta_u: Vector.Vec3.t;
     pixel_delta_v: Vector.Vec3.t;
     pixel00_loc: Vector.Point3.t;
 }
 
+let sample_square () = 
+  let open Util in
+  Vector.Vec3.init (random_float () -. 0.5) (random_float () -. 0.5) 0.
+
+let get_ray cam i j =
+  let i,j = f i, f j in
+  let offset = sample_square () in
+  let open Vector.Vec3 in
+  let pixel_sample = cam.pixel00_loc + (cam.pixel_delta_u * (i +. offset.x)) + (cam.pixel_delta_v * (j +. offset.y)) in
+  let ray_origin = cam.center in
+  let ray_dir = pixel_sample - ray_origin in
+  let ray = Ray.init ray_origin ray_dir in
+  ray
+
 let render ~camera:cam ~world =
   Printf.printf "P3\n%d %d\n255\n" cam.image_width cam.image_height;
-  for j = 0 to cam.image_height - 1 do 
-    for i = 0 to cam.image_width - 1 do
-      let open Vector.Vec3 in
-      let pixel_center = cam.pixel00_loc + ( cam.pixel_delta_u * f i) + (cam.pixel_delta_v * f j) in
-      let ray_dir = pixel_center - cam.center in
-      let ray = Ray.init cam.center ray_dir in
-      let pixel_color = ray_color ray world in
-      Color.write_color pixel_color
+  let image_height, image_width = cam.image_height - 1, cam.image_width - 1 in
+  let open Vector.Vec3 in
+  for j = 0 to image_height do 
+    for i = 0 to image_width do
+      let pixel_color = ref (Color.Color3.init 0. 0. 0.) in
+      for _ = 0 to cam.samples_per_pixel do
+        let r = get_ray cam i j in
+        pixel_color := (ray_color r world) + !pixel_color ;
+      done;
+      Color.write_color (!pixel_color * cam.pixel_samples_scale)
     done
   done
 
-let init ?(aspect_ratio=1.0) ?(image_width=100) () = 
+let init ?(aspect_ratio=1.0) ?(image_width=100) ?(samples_per_pixel=10) () = 
     let open Vector in
     (* let aspect_ratio = 16.0 /. 9.0 *)
     (* let image_width = 400 *)
     let image_height = int_of_float (f image_width /. aspect_ratio) in
+    let pixel_samples_scale = 1. /. (f samples_per_pixel) in
 
     (* Camera parameters *)
     let focal_length = 1.0 in
@@ -71,6 +90,6 @@ let init ?(aspect_ratio=1.0) ?(image_width=100) () =
     viewport_upper_left
     + ((pixel_delta_u + pixel_delta_v) * 0.5)
     in
-    {aspect_ratio; image_width; image_height; center; pixel_delta_u; pixel_delta_v; pixel00_loc}
+    {aspect_ratio; image_width; image_height; samples_per_pixel; pixel_samples_scale; center; pixel_delta_u; pixel_delta_v; pixel00_loc}
     
 

@@ -13,30 +13,45 @@ module type Interval = sig
   val surrounds : elem -> t -> bool
   val init : elem -> elem -> t
   val empty : t 
+  val clamp : t -> elem -> elem
 end
 
 
 module MakeInterval (C: Comparable) : (Interval with type elem := C.t) = struct
+
   type t = Empty | Interval of {min: C.t; max: C.t}
+
   exception InvalidInterval
+
   exception EmptyInterval
+
   let max = function
       | Empty -> raise EmptyInterval
       | Interval {min=_;max} -> max
+
   let min = function
       | Empty -> raise EmptyInterval
       | Interval {min;_} -> min
+
   let contains value = function
       | Empty -> raise InvalidInterval
       | Interval {min;max} -> 
         C.compare min value <= 0 && C.compare max value >= 0
+
   let surrounds value = function
       | Empty -> raise InvalidInterval
       | Interval {min;max} -> 
         C.compare min value <= 0 && C.compare max value >= 0
+
   let init min max =
     if min > max then raise InvalidInterval else Interval {min;max}
+
   let empty = Empty
+
+  let clamp interval value = 
+    match interval with
+    | Empty -> raise EmptyInterval
+    | Interval {min;max} -> if value < min then min else if value > max then max else value
 end
 
 

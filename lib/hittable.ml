@@ -5,8 +5,25 @@ module I = Interval_f
 
  
 (* private *)
-type hit_record = {p: Point3.t; normal: Vec3.t; t: float}
-let blank_record = {p=Point3.init 0. 0. 0.; normal=Vec3.init 0. 0. 0.; t=0.} 
+type hit_record = {p: Point3.t; normal: Vec3.t; t: float; mat: material}
+and material = 
+| Lambertian of {albedo: Color.Color3.t} 
+| Metal of {albedo: Color.Color3.t}
+
+let[@ocaml.warning "-32-27"] scatter ~hit_record:record ray_in material =
+  match material with
+  | Lambertian {albedo} -> 
+     let open Vector.Vec3 in 
+     let scatter_direction = record.normal + Vector.random_unit_vector () in
+     let scatter_direction = if Vector.near_zero scatter_direction then record.normal else scatter_direction in
+     let scattered = Ray.init record.p scatter_direction in  
+     let attenuation = albedo in
+     Some (scattered, attenuation)
+  | Metal {albedo} -> 
+     let reflected = Vector.reflect ray_in.direction record.normal in
+     let scattered = Ray.init record.p reflected in
+     let attenuation = albedo in
+     Some (scattered, attenuation)
 
 let set_face_normal ~ray:r outward_normal = 
   let open Vec3 in
@@ -15,19 +32,19 @@ let set_face_normal ~ray:r outward_normal =
   normal
 
 (* private *)
-type h = Sphere of Vec3.t * float
+type h = Sphere of Vec3.t * float * material
 type world = h list
 
-let sphere ~center:c ~radius:r =
+let sphere ~center:c ~radius:r ~material:mat =
     if r < 0. then
-      Sphere (c, 0.)
+      Sphere (c, 0., mat)
     else
-      Sphere (c, r)
+      Sphere (c, r, mat)
 (* Turn this function into one that return an option not a boolean so Some hit_record or None *)
 let hit r ray_t = 
   let open Vec3 in
   function
-    Sphere (center,radius) -> 
+    Sphere (center,radius,material) -> 
     let oc = center - r.origin in 
     let a = length_squared r.direction in
     let h = dot r.direction oc in
@@ -47,13 +64,13 @@ let hit r ray_t =
           let t = root in
           let p = Ray.at r t in
           let outward_normal = ((p - center) / radius ) |> set_face_normal ~ray:r in
-          let record = {t;p;normal=outward_normal} in
+          let record = {t;p;normal=outward_normal;mat=material} in
           Some record
       else 
         let t = root in
         let p = Ray.at r t in
         let outward_normal = ((p - center) / radius ) |> set_face_normal ~ray:r in
-        let record = {t;p;normal=outward_normal} in
+        let record = {t;p;normal=outward_normal;mat=material} in
         Some record
 
 

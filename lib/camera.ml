@@ -5,19 +5,24 @@ module I = Interval.Interval_f
 let rec ray_color (ray: Ray.ray) (world: Hittable.h list) ~depth =
   let open Color in
   match Hittable.hit_list ~ray:ray ~interval:(I.init 1e-3 Float.infinity) ~hittable_list:world with
-    | Some hit, _ when depth > 0 ->
-       let new_depth = depth - 1 in
-       (* let direction = Vector.random_on_hemisphere hit.normal in *)
-       (* True lambertian reflection *)
-       let direction = Vector.Vec3.(hit.normal + Vector.random_unit_vector () )in
-       let open Vector.Vec3 in
-       ( ray_color (Ray.init hit.p direction) world ~depth:new_depth ) * 0.5
-    | None, _ ->
-       let open Vector.Vec3 in
+  | Some hit, _ when depth > 0 ->
+     let new_depth = depth - 1 in
+     (* let direction = Vector.random_on_hemisphere hit.normal in *)
+     (* True lambertian reflection *)
+     let direction = Vector.Vec3.(hit.normal + Vector.random_unit_vector () )in
+     let open Vector.Vec3 in
+     let white = Color.Color3.init 0. 0. 0. in
+     (match Hittable.scatter ~hit_record:hit ray hit.mat with
+     | Some (scattered, color) -> 
+        ( ray_color scattered world ~depth:new_depth ) *** color
+     | None -> white)
+  | None, _ ->
+        let open Vector.Vec3 in
         let unit_direction = normalize ray.direction in
         let t = 0.5 *. (unit_direction.y +. 1.0) in
         (Color3.init 1. 1. 1. * (1.0 -. t)) + (Color3.init 0.5 0.7 1.0 * t)
-    | _ -> Color3.init 0. 0. 0.
+     | _ -> Color3.init 0. 0. 0.
+
 let f = float_of_int
 
 

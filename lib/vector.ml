@@ -31,6 +31,8 @@ module MakeVec3 (N: NUM) = struct
   let ( - ) = sub
   let add v u = {x = N.add v.x u.x; y = N.add v.y u.y; z = N.add v.z u.z}
   let ( + ) = add
+  let multipy v s = {x = N.mul v.x s.x; y = N.mul v.y s.y; z = N.mul v.z s.y}
+  let ( *** ) = multipy
   let mul v s = {x = N.mul v.x s; y = N.mul v.y s; z = N.mul v.z s}
   let ( * ) = mul
   let div v s = {x = N.div v.x s; y = N.div v.y s; z = N.div v.z s}
@@ -52,6 +54,7 @@ module MakeVec3 (N: NUM) = struct
   let normalize v = v / (length v) 
   let equal u v = 
     N.equal u.x v.x && N.equal u.y v.y && N.equal u.z v.z
+
   let pp fmt v = Format.fprintf fmt "%s" (to_string v)
     
   let alc_vector = Alcotest.testable pp equal
@@ -88,7 +91,16 @@ let random_on_hemisphere normal =
   else
     on_unit_sphere * (-1.)
 
+let near_zero vector = 
+  let open Vec3 in
+  let s = 1e-8 in
+  vector.x < s && vector.y < s && vector.z < s
+
+let reflect vector normal = 
+  Vec3.(vector - normal * (2. *. dot vector normal ))
+
 
 
 module Point3 = MakeVec3(FloatOps)
+
 

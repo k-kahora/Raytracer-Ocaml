@@ -2,6 +2,7 @@ open Vector
 
 let linear_to_gamma linear_component = 
   if linear_component > 0. then
+
     sqrt linear_component
   else
     0.

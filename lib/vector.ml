@@ -24,7 +24,6 @@ module FloatOps = struct
   let to_string a = Printf.sprintf "%.4f" a
 end
 
-
 module MakeVec3 (N: NUM) = struct
   type t = {x: N.t; y: N.t; z: N.t}
   let zero = {x=N.zero; y= N.zero; z= N.zero}
@@ -59,4 +58,37 @@ module MakeVec3 (N: NUM) = struct
 end
 
 module Vec3 = MakeVec3(FloatOps)
+
+
+let random () = 
+  let open Util in
+  let random () = 
+    random_float ()
+  in
+  Vec3.init (random ()) (random ()) (random ())
+let random_range min max =
+  let open Util in
+  let random () = random_float_range min max in
+  Vec3.init (random ()) (random ()) (random ())
+
+let rec random_unit_vector () = 
+  let open Vec3 in
+  let p = random_range (-1.) 1. in
+  let lensq = length_squared p in
+  if lensq <= 1. && lensq >= 1e-20 then
+    p / sqrt(lensq)
+  else
+    random_unit_vector ()
+
+let random_on_hemisphere normal = 
+  let on_unit_sphere = random_unit_vector () in
+  let open Vec3 in
+  if dot on_unit_sphere normal > 0. then
+    on_unit_sphere
+  else
+    on_unit_sphere * (-1.)
+
+
+
 module Point3 = MakeVec3(FloatOps)
+

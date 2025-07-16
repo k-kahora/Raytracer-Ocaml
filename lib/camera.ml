@@ -1,17 +1,23 @@
 [@@@ocaml.warning "-32-27-26-69"]
-module I = Interval.Interval_f
-let f = float_of_int
 
-let ray_color (ray: Ray.ray) (world: Hittable.h list) =
+module I = Interval.Interval_f
+
+let rec ray_color (ray: Ray.ray) (world: Hittable.h list) ~depth =
   let open Color in
-  let open Vector.Vec3 in
   match Hittable.hit_list ~ray:ray ~interval:(I.init 0. Float.infinity) ~hittable_list:world with
-    | Some hit, _ ->
-       (hit.normal + (Color3.init 1. 1. 1.)) * 0.5;
-    | None,_ ->
+    | Some hit, _ when depth > 0 ->
+       let new_depth = depth - 1 in
+       let direction = Vector.random_on_hemisphere hit.normal in
+       let open Vector.Vec3 in
+       ( ray_color (Ray.init hit.p direction) world new_depth ) * 0.5
+    | None, _ | _ ->
+       let open Vector.Vec3 in
         let unit_direction = normalize ray.direction in
         let t = 0.5 *. (unit_direction.y +. 1.0) in
         (Color3.init 1. 1. 1. * (1.0 -. t)) + (Color3.init 0.5 0.7 1.0 * t)
+    | _ -> Color.init 0. 0. 0.
+let f = float_of_int
+
 
 type t = {
     aspect_ratio: float;
@@ -48,11 +54,12 @@ let render ~camera:cam ~world =
       let pixel_color = ref (Color.Color3.init 0. 0. 0.) in
       for _ = 0 to cam.samples_per_pixel do
         let r = get_ray cam i j in
-        pixel_color := (ray_color r world) + !pixel_color ;
+        pixel_color := (ray_color r world ~depth:3) + !pixel_color ;
       done;
       Color.write_color (!pixel_color * cam.pixel_samples_scale)
-    done
+    done;
   done
+
 
 let init ?(aspect_ratio=1.0) ?(image_width=100) ?(samples_per_pixel=10) () = 
     let open Vector in
@@ -91,5 +98,3 @@ let init ?(aspect_ratio=1.0) ?(image_width=100) ?(samples_per_pixel=10) () =
     + ((pixel_delta_u + pixel_delta_v) * 0.5)
     in
     {aspect_ratio; image_width; image_height; samples_per_pixel; pixel_samples_scale; center; pixel_delta_u; pixel_delta_v; pixel00_loc}
-    
-

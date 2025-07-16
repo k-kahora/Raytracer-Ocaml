@@ -6,7 +6,7 @@ module I = Interval_f
  
 (* private *)
 type hit_record = {p: Point3.t; normal: Vec3.t; t: float}
-let blank_record = {p=Point3.init 0. 0. 0.; normal=Vec3.init 0. 0. 0.; t=0.}
+let blank_record = {p=Point3.init 0. 0. 0.; normal=Vec3.init 0. 0. 0.; t=0.} 
 
 let set_face_normal ~ray:r outward_normal = 
   let open Vec3 in

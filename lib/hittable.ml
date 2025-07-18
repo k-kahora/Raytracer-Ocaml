@@ -2,13 +2,14 @@ open Ray
 open Vector
 open Interval
 module I = Interval_f
+let unit = ()
 
  
 (* private *)
 type hit_record = {p: Point3.t; normal: Vec3.t; t: float; mat: material}
 and material = 
 | Lambertian of {albedo: Color.Color3.t} 
-| Metal of {albedo: Color.Color3.t}
+| Metal of {albedo: Color.Color3.t; fuzz: float}
 
 let[@ocaml.warning "-32-27"] scatter ~hit_record:record ray_in material =
   match material with
@@ -19,8 +20,9 @@ let[@ocaml.warning "-32-27"] scatter ~hit_record:record ray_in material =
      let scattered = Ray.init record.p scatter_direction in  
      let attenuation = albedo in
      Some (scattered, attenuation)
-  | Metal {albedo} -> 
-     let reflected = Vector.reflect ray_in.direction record.normal in
+  | Metal {albedo; fuzz} -> 
+     let reflected = Vector.reflect ray_in.direction record.normal |> Vec3.normalize in 
+     let reflected = Vec3.( reflected + ( Vector.random_unit_vector(unit) * fuzz) ) in
      let scattered = Ray.init record.p reflected in
      let attenuation = albedo in
      Some (scattered, attenuation)

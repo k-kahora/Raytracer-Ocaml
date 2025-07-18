@@ -15,5 +15,5 @@ Hittable.sphere ~center:(Point3.init (-1.) 0. (-1.)) ~radius:0.5 ~material:mater
 Hittable.sphere ~center:(Point3.init 1. 0. (-1.)) ~radius:0.5 ~material:material_right;
 ]
 
-let camera = Camera.init ~aspect_ratio:(16. /. 9.) ~image_width:400 ~samples_per_pixel:10 ()
+let camera = Camera.init ~aspect_ratio:(16. /. 9.) ~image_width:400 ~samples_per_pixel:100 ()
 let () = Camera.render ~camera ~world

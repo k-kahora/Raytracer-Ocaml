@@ -31,8 +31,15 @@ let[@ocaml.warning "-32-27"] scatter ~hit_record:record ray_in material =
      let attenuation = Color.Color3.init 1.0 1.0 1.0 in
      let ri = if record.front_face then 1. /. refraction_index else refraction_index in
      let unit_direction = Vector.Vec3.normalize ray_in.direction in
-     let refracted = Vector.refract unit_direction record.normal ri in
-     Some (Ray.init record.p refracted, attenuation)
+     let cos_theta = min Vector.Vec3.(dot ~~unit_direction record.normal ) 1.0 in
+     let sin_theta = sqrt(1.0 -. cos_theta*.cos_theta) in
+     let cannot_refract = ri *. sin_theta > 1. in
+     let direction = if cannot_refract then 
+       Vector.reflect unit_direction record.normal
+     else
+       Vector.refract unit_direction record.normal ri
+     in
+     Some (Ray.init record.p direction, attenuation)
 
 
 let set_face_normal ~ray:r outward_normal = 

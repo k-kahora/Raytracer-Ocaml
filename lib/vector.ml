@@ -31,7 +31,7 @@ module MakeVec3 (N: NUM) = struct
   let ( - ) = sub
   let add v u = {x = N.add v.x u.x; y = N.add v.y u.y; z = N.add v.z u.z}
   let ( + ) = add
-  let multipy v s = {x = N.mul v.x s.x; y = N.mul v.y s.y; z = N.mul v.z s.y}
+  let multipy v s = {x = N.mul v.x s.x; y = N.mul v.y s.y; z = N.mul v.z s.z}
   let ( *** ) = multipy
   let mul v s = {x = N.mul v.x s; y = N.mul v.y s; z = N.mul v.z s}
   let ( * ) = mul

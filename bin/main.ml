@@ -5,7 +5,7 @@ module I = Interval.Interval_f
 
 let material_ground = Hittable.Lambertian {albedo=Color.Color3.init 0.8 0.8 0.}
 let material_center = Hittable.Lambertian {albedo=Color.Color3.init 0.1 0.2 0.5}
-let material_left = Hittable.Metal {albedo=Color.Color3.init 0.8 0.8 0.8; fuzz=0.3}
+let material_left = Hittable.Dielectric {refraction_index=1.5}
 let material_right = Hittable.Metal {albedo=Color.Color3.init 0.8 0.6 0.2; fuzz=1.0}
 
 let world = [

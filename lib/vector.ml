@@ -8,6 +8,7 @@ module type NUM = sig
   val equal : t -> t -> bool
   val sqrt : t -> t 
   val to_string : t -> string 
+  val negate : t -> t
 end
 
 module FloatOps = struct
@@ -22,6 +23,7 @@ module FloatOps = struct
     Float.abs(a -. b) < eps 
   let equal a b = equal_eps a b ~eps:0.0001
   let to_string a = Printf.sprintf "%.4f" a
+  let negate a = (-1.) *. a 
 end
 
 module MakeVec3 (N: NUM) = struct
@@ -41,6 +43,9 @@ module MakeVec3 (N: NUM) = struct
   let to_string v = Printf.sprintf "<%s, %s, %s>" (N.to_string v.x) (N.to_string v.y) (N.to_string v.z) 
   let length_squared v = [N.mul v.x v.x; N.mul v.y v.y; N.mul v.z v.z] |> List.fold_left ( N.add ) N.zero
   let length v = N.sqrt @@ length_squared v
+  let negate v = 
+    {x=N.negate v.x; y=N.negate v.y; z=N.negate v.z}
+  let ( ~~ ) = negate
   let dot v u = 
     let x = N.mul v.x u.x in
     let y = N.mul v.y u.y in
@@ -61,7 +66,6 @@ module MakeVec3 (N: NUM) = struct
 end
 
 module Vec3 = MakeVec3(FloatOps)
-
 
 let random () = 
   let open Util in
@@ -99,8 +103,15 @@ let near_zero vector =
 let reflect vector normal = 
   Vec3.(vector - normal * (2. *. dot vector normal ))
 
+(* snells law *)
+let refract uv n etai_over_etat = 
+  let cos_theta = min Vec3.(dot ~~uv n) 1.0 in
+  let r_out_perp = Vec3.((uv + n*cos_theta) * etai_over_etat)in
+  let r_out_para =  Vec3.(n *( (-1.) *. sqrt( Float.abs 1.0 -. length_squared(r_out_perp)))) in
+  Vec3.(r_out_perp + r_out_para)
 
 
 module Point3 = MakeVec3(FloatOps)
+
 
 

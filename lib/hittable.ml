@@ -6,10 +6,11 @@ let unit = ()
 
  
 (* private *)
-type hit_record = {p: Point3.t; normal: Vec3.t; t: float; mat: material}
+type hit_record = {p: Point3.t; normal: Vec3.t; t: float; mat: material; front_face: bool}
 and material = 
 | Lambertian of {albedo: Color.Color3.t} 
 | Metal of {albedo: Color.Color3.t; fuzz: float}
+| Dielectric of {refraction_index: float}
 
 let[@ocaml.warning "-32-27"] scatter ~hit_record:record ray_in material =
   match material with
@@ -26,12 +27,20 @@ let[@ocaml.warning "-32-27"] scatter ~hit_record:record ray_in material =
      let scattered = Ray.init record.p reflected in
      let attenuation = albedo in
      Some (scattered, attenuation)
+  | Dielectric {refraction_index} ->
+     let attenuation = Color.Color3.init 1.0 1.0 1.0 in
+     let ri = if record.front_face then 1. /. refraction_index else refraction_index in
+     let unit_direction = Vector.Vec3.normalize ray_in.direction in
+     let refracted = Vector.refract unit_direction record.normal ri in
+     Some (Ray.init record.p refracted, attenuation)
+
 
 let set_face_normal ~ray:r outward_normal = 
   let open Vec3 in
   let front_face = dot r.direction outward_normal < 0. in
   let normal = if front_face then outward_normal else outward_normal * -1. in
-  normal
+  (normal, front_face)
+  
 
 (* private *)
 type h = Sphere of Vec3.t * float * material
@@ -65,14 +74,14 @@ let hit r ray_t =
         else
           let t = root in
           let p = Ray.at r t in
-          let outward_normal = ((p - center) / radius ) |> set_face_normal ~ray:r in
-          let record = {t;p;normal=outward_normal;mat=material} in
+          let outward_normal, front_face = ((p - center) / radius ) |> set_face_normal ~ray:r in
+          let record = {t;p;normal=outward_normal;mat=material;front_face} in
           Some record
       else 
         let t = root in
         let p = Ray.at r t in
-        let outward_normal = ((p - center) / radius ) |> set_face_normal ~ray:r in
-        let record = {t;p;normal=outward_normal;mat=material} in
+        let outward_normal, front_face = ((p - center) / radius ) |> set_face_normal ~ray:r in
+        let record = {t;p;normal=outward_normal;mat=material;front_face} in
         Some record
 
 

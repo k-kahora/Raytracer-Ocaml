@@ -2,7 +2,6 @@ open Vector
 
 let linear_to_gamma linear_component = 
   if linear_component > 0. then
-
     sqrt linear_component
   else
     0.
@@ -19,4 +18,3 @@ let write_color (color : Color3.t) =
   let g_byte = (clamp intenstity g |> ( *. ) 256.) |> int_of_float in
   let b_byte = (clamp intenstity b |> ( *. ) 256.) |> int_of_float in
   Printf.printf "%d %d %d\n" r_byte g_byte b_byte
-

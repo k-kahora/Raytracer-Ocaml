@@ -16,12 +16,11 @@ let rec ray_color (ray: Ray.ray) (world: Hittable.h list) ~depth =
      | Some (scattered, color) -> 
         ( ray_color scattered world ~depth:new_depth ) *** color
      | None -> white)
-  | None, _ ->
+  | None, _ | _ ->
         let open Vector.Vec3 in
         let unit_direction = normalize ray.direction in
         let t = 0.5 *. (unit_direction.y +. 1.0) in
         (Color3.init 1. 1. 1. * (1.0 -. t)) + (Color3.init 0.5 0.7 1.0 * t)
-     | _ -> Color3.init 0. 0. 0.
 
 let f = float_of_int
 

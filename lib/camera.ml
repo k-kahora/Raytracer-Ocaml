@@ -60,7 +60,7 @@ let render ~camera:cam ~world =
       let pixel_color = ref (Color.Color3.init 0. 0. 0.) in
       for _ = 0 to cam.samples_per_pixel do
         let r = get_ray cam i j in
-        pixel_color := (ray_color r world ~depth:3) + !pixel_color ;
+        pixel_color := (ray_color r world ~depth:50) + !pixel_color ;
       done;
       Color.write_color (!pixel_color * cam.pixel_samples_scale)
     done;

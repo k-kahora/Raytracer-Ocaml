@@ -12,6 +12,12 @@ and material =
 | Metal of {albedo: Color.Color3.t; fuzz: float}
 | Dielectric of {refraction_index: float}
 
+let reflectance cosine refraction_index=
+  let r0 = (1. -. refraction_index) /. (1. +. refraction_index) in
+  let r0 = r0 *. r0 in
+  r0 +. (1. -. r0) *. Stdlib__Float.pow (1. -. cosine) 5.
+
+
 let[@ocaml.warning "-32-27"] scatter ~hit_record:record ray_in material =
   match material with
   | Lambertian {albedo} -> 
@@ -34,7 +40,7 @@ let[@ocaml.warning "-32-27"] scatter ~hit_record:record ray_in material =
      let cos_theta = min Vector.Vec3.(dot ~~unit_direction record.normal ) 1.0 in
      let sin_theta = sqrt(1.0 -. cos_theta*.cos_theta) in
      let cannot_refract = ri *. sin_theta > 1. in
-     let direction = if cannot_refract then 
+     let direction = if cannot_refract then (* || (reflectance cos_theta ri) > (Util.random_float ()) then *)
        Vector.reflect unit_direction record.normal
      else
        Vector.refract unit_direction record.normal ri
@@ -45,7 +51,7 @@ let[@ocaml.warning "-32-27"] scatter ~hit_record:record ray_in material =
 let set_face_normal ~ray:r outward_normal = 
   let open Vec3 in
   let front_face = dot r.direction outward_normal < 0. in
-  let normal = if front_face then outward_normal else outward_normal * -1. in
+  let normal = if front_face then outward_normal else ~~outward_normal in
   (normal, front_face)
   
 

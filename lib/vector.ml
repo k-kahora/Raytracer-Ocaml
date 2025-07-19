@@ -110,8 +110,4 @@ let refract uv n etai_over_etat =
   let r_out_para =  Vec3.(n *( (-1.) *. sqrt( Float.abs 1.0 -. length_squared(r_out_perp)))) in
   Vec3.(r_out_perp + r_out_para)
 
-
 module Point3 = MakeVec3(FloatOps)
-
-
-

@@ -34,6 +34,9 @@ type t = {
     center: Vector.Point3.t;
     pixel_delta_u: Vector.Vec3.t;
     pixel_delta_v: Vector.Vec3.t;
+    defocus_disk_u: Vector.Vec3.t;
+    defocus_disk_v: Vector.Vec3.t;
+    defocus_angle: float;
     pixel00_loc: Vector.Point3.t;
 }
 
@@ -41,12 +44,17 @@ let sample_square () =
   let open Util in
   Vector.Vec3.init (random_float () -. 0.5) (random_float () -. 0.5) 0.
 
+let defocus_disk_sample cam = 
+  let p = Vector.random_in_unit_disk () in
+  let open Vector.Vec3 in
+  cam.center + (cam.defocus_disk_u * p.x) + (cam.defocus_disk_v * p.y)
+  
 let get_ray cam i j =
   let i,j = f i, f j in
   let offset = sample_square () in
   let open Vector.Vec3 in
   let pixel_sample = cam.pixel00_loc + (cam.pixel_delta_u * (i +. offset.x)) + (cam.pixel_delta_v * (j +. offset.y)) in
-  let ray_origin = cam.center in
+  let ray_origin = if cam.defocus_angle <= 0. then cam.center else defocus_disk_sample cam in
   let ray_dir = pixel_sample - ray_origin in
   let ray = Ray.init ray_origin ray_dir in
   ray
@@ -67,18 +75,17 @@ let render ~camera:cam ~world =
   done
 
 
-let init ?(aspect_ratio=1.0) ?(image_width=100) ?(samples_per_pixel=10) ?(max_depth=500) ?(vfov=90) ?(look_from=Vector.Point3.init 0. 0. 0.) ?(lookat=Vector.Point3.init 0. 0. (-1.)) ?(vup=Vector.Vec3.init 0. 1. 0.) () = 
+let init ?(aspect_ratio=1.0) ?(image_width=100) ?(samples_per_pixel=10) ?(max_depth=500) ?(vfov=90) ?(look_from=Vector.Point3.init 0. 0. 0.) ?(lookat=Vector.Point3.init 0. 0. (-1.)) ?(vup=Vector.Vec3.init 0. 1. 0.) ?(defocus_angle=0.) ?(focus_dist=10.) () = 
     let open Vector in
-    let image_height = int_of_float (f image_width /. aspect_ratio) in
+    let image_height = (f image_width /. aspect_ratio) |> int_of_float in
     let pixel_samples_scale = 1. /. (f samples_per_pixel) in
 
     (* Camera parameters *)
     let center = look_from in
 
-    let focal_length = Vec3.(look_from - lookat |> length) in
     let theta = vfov |> float_of_int |> Util.degrees_to_radians in
     let h = tan(theta /. 2.) in
-    let viewport_height = 2.0 *. h *. focal_length in
+    let viewport_height = 2.0 *. h *. focus_dist in
     let viewport_width = viewport_height *. aspect_ratio in
     let w,u,v = begin
       let open Vec3 in
@@ -100,7 +107,7 @@ let init ?(aspect_ratio=1.0) ?(image_width=100) ?(samples_per_pixel=10) ?(max_de
     let viewport_upper_left =
     let open Vec3 in
     center
-    - (w * focal_length)
+    - (w * focus_dist)
     - (viewport_u / 2.)
     - (viewport_v / 2.)
     in
@@ -111,4 +118,8 @@ let init ?(aspect_ratio=1.0) ?(image_width=100) ?(samples_per_pixel=10) ?(max_de
     viewport_upper_left
     + ((pixel_delta_u + pixel_delta_v) * 0.5)
     in
-    {aspect_ratio; image_width; image_height; samples_per_pixel; pixel_samples_scale; center; pixel_delta_u; pixel_delta_v; pixel00_loc;}
+    let defocus_radius = defocus_angle /. 2. |> Util.degrees_to_radians |> tan |> Float.mul focus_dist in
+    let defocus_disk_u = Vec3.(u * defocus_radius) in
+    let defocus_disk_v = Vec3.(v * defocus_radius) in
+    {aspect_ratio; image_width; image_height; samples_per_pixel; pixel_samples_scale; center; pixel_delta_u; pixel_delta_v; pixel00_loc; defocus_disk_u; defocus_disk_v; defocus_angle}
+

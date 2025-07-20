@@ -113,7 +113,7 @@ let refract uv n etai_over_etat =
 module Point3 = MakeVec3(FloatOps)
 
 let rec random_in_unit_disk () = 
-  let p = Vec3.init (Util.random_float ()) (Util.random_float ()) 0. in
+  let p = Vec3.init (Util.random_float_range (-1.) 1. ) (Util.random_float_range (-1.) 1.) 0. in
   if Vec3.length_squared p < 1. then
     p
   else

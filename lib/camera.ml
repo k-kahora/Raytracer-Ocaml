@@ -67,22 +67,30 @@ let render ~camera:cam ~world =
   done
 
 
-let init ?(aspect_ratio=1.0) ?(image_width=100) ?(samples_per_pixel=10) ?(max_depth=500) ?(vfov=90) () = 
+let init ?(aspect_ratio=1.0) ?(image_width=100) ?(samples_per_pixel=10) ?(max_depth=500) ?(vfov=90) ?(look_from=Vector.Point3.init 0. 0. 0.) ?(lookat=Vector.Point3.init 0. 0. (-1.)) ?(vup=Vector.Vec3.init 0. 1. 0.) () = 
     let open Vector in
     let image_height = int_of_float (f image_width /. aspect_ratio) in
     let pixel_samples_scale = 1. /. (f samples_per_pixel) in
 
     (* Camera parameters *)
-    let focal_length = 1.0 in
+    let center = look_from in
+
+    let focal_length = Vec3.(look_from - lookat |> length) in
     let theta = vfov |> float_of_int |> Util.degrees_to_radians in
     let h = tan(theta /. 2.) in
     let viewport_height = 2.0 *. h *. focal_length in
     let viewport_width = viewport_height *. aspect_ratio in
-    let center = Point3.init 0. 0. 0. in
-
+    let w,u,v = begin
+      let open Vec3 in
+      let w = look_from - lookat |> normalize in 
+      let u = cross vup w |> normalize in
+      let v = cross w u in
+      (w,u,v)
+    end
+    in
     (* Directional vectors: left and up *)
-    let viewport_u = Vec3.init viewport_width 0. 0. in    (* X: left *) 
-    let viewport_v = Vec3.init 0. (-.viewport_height) 0. in        (* Y: up *)
+    let viewport_u = Vec3.(u * viewport_width) in
+    let viewport_v = Vec3.(~~v * viewport_height) in
 
     (* Per-pixel delta movement in U and V *)
     let pixel_delta_u = Vec3.(viewport_u / f image_width) in
@@ -92,7 +100,7 @@ let init ?(aspect_ratio=1.0) ?(image_width=100) ?(samples_per_pixel=10) ?(max_de
     let viewport_upper_left =
     let open Vec3 in
     center
-    - (Vec3.init 0. 0. focal_length)
+    - (w * focal_length)
     - (viewport_u / 2.)
     - (viewport_v / 2.)
     in
